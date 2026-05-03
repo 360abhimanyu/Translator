@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Translator Dashboard</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__inner">
+        <div>
+          <h1 class="title">Azure Translator</h1>
+          <p class="subtitle">Text translation with a simple client-side dashboard</p>
+        </div>
+        <div class="header__right">
+          <div class="badge" id="settingsStatus" aria-live="polite" title="Local settings">Settings: not saved</div>
+          <div class="badge" id="apiStatus" aria-live="polite">API: idle</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="layout">
+        <aside class="sidebar">
+          <section class="card card--connection">
+            <div class="card__head">
+              <h2 class="card__title">Connection</h2>
+              <span class="pill pill--muted">Local only</span>
+            </div>
+            <p class="hint">
+              For production, don’t put subscription keys in browser code. Use a backend to mint short-lived tokens.
+            </p>
+
+            <div class="form">
+              <label class="field">
+                <span class="field__label">Translator key</span>
+                <div class="inputGroup">
+                  <input id="translatorKey" class="field__input" type="password" placeholder="Paste your key" autocomplete="off" />
+                  <button id="toggleKeyVisibility" class="iconBtn" type="button" title="Show/hide key" aria-label="Show/hide key">
+                    <span aria-hidden="true">👁</span>
+                  </button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span class="field__label">Location / region</span>
+                <input id="translatorRegion" class="field__input" type="text" placeholder="e.g. eastus" autocomplete="off" />
+                <span class="field__help">Used as <code>Ocp-Apim-Subscription-Region</code>.</span>
+              </label>
+
+              <div class="buttons">
+                <button id="saveSettings" class="btn btn--primary" type="button">Save</button>
+                <button id="clearSettings" class="btn btn--ghost" type="button">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2 class="card__title">Languages</h2>
+              <span class="pill">Auto</span>
+            </div>
+            <p class="hint hint--tight">Source can be auto-detected. Target is required.</p>
+
+            <div class="form">
+              <label class="field">
+                <span class="field__label">From</span>
+                <select id="fromLang" class="select"></select>
+              </label>
+
+              <label class="field">
+                <span class="field__label">To</span>
+                <select id="toLang" class="select"></select>
+              </label>
+
+              <div class="buttons">
+                <button id="swapLang" class="btn btn--ghost" type="button" title="Swap languages">Swap</button>
+                <button id="reloadLang" class="btn btn--ghost" type="button" title="Reload language list">Reload</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card--tips">
+            <div class="card__head">
+              <h2 class="card__title">Notes</h2>
+              <span class="pill pill--muted">CORS</span>
+            </div>
+            <ul class="tips">
+              <li>If requests fail with a CORS error, you’ll need a small backend proxy (browser → proxy → Translator API).</li>
+              <li>Try short text first to confirm your key/region are correct.</li>
+              <li>Detected language appears after translation when <em>From</em> is set to Auto.</li>
+            </ul>
+          </section>
+        </aside>
+
+        <section class="card card--main">
+          <div class="sectionHead">
+            <div>
+              <h2 class="card__title">Translate</h2>
+              <p class="hint hint--tight">Enter text, pick languages, then translate.</p>
+            </div>
+            <div class="actions">
+              <button id="doTranslate" class="btn btn--primary" type="button">Translate</button>
+              <button id="clearAll" class="btn btn--ghost" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="stack">
+              <div class="stack__head">
+                <h3 class="h3">Input</h3>
+                <div class="row">
+                  <button id="pasteInput" class="btn btn--sm btn--ghost" type="button">Paste</button>
+                </div>
+              </div>
+              <textarea id="inputText" class="textarea" rows="12" placeholder="Type text to translate…"></textarea>
+            </div>
+
+            <div class="stack">
+              <div class="stack__head">
+                <h3 class="h3">Output</h3>
+                <div class="row">
+                  <button id="copyOutput" class="btn btn--sm btn--ghost" type="button">Copy</button>
+                </div>
+              </div>
+              <textarea id="outputText" class="textarea textarea--mono" rows="12" placeholder="Translation appears here…" readonly></textarea>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="meta__item">
+              <span class="meta__label">Detected</span>
+              <span class="meta__value" id="detectedLang">—</span>
+            </div>
+            <div class="meta__item">
+              <span class="meta__label">Confidence</span>
+              <span class="meta__value" id="detectedScore">—</span>
+            </div>
+            <div class="meta__item">
+              <span class="meta__label">Characters</span>
+              <span class="meta__value" id="charCount">0</span>
+            </div>
+          </div>
+
+          <h3 class="h3">Status</h3>
+          <div id="log" class="log" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Run via <code>http://localhost</code> if possible (not <code>file://</code>).</span>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+
